@@ -1,0 +1,4 @@
+import 'dotenv/config';import bcrypt from 'bcrypt';import {pool,query} from '../src/db.js';
+const [email,fullName]=process.argv.slice(2);const password=process.env.BOOTSTRAP_ADMIN_PASSWORD;
+if(!email||!fullName||!password||password.length<16){console.error('Usage: BOOTSTRAP_ADMIN_PASSWORD=<16+ chars> node scripts/create-admin.js <email> <full name>');process.exit(1)}
+try{const hash=await bcrypt.hash(password,Number(process.env.BCRYPT_ROUNDS||12));await query(`INSERT INTO users(email,password_hash,full_name,role,email_verified,hr_approval_status) VALUES($1,$2,$3,'admin',true,'not_required')`,[email.toLowerCase(),hash,fullName]);console.log('Administrator account created. Store credentials securely and rotate the bootstrap password.')}catch(e){console.error(e.message);process.exitCode=1}finally{await pool.end()}

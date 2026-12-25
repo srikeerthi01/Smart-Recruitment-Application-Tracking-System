@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+backend/private-uploads/**
+!backend/private-uploads/.gitkeep
+uploads/**
+!uploads/.gitkeep
+*.log
+.DS_Store

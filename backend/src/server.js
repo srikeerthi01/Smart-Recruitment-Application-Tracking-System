@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import express from 'express';import cors from 'cors';import helmet from 'helmet';import cookieParser from 'cookie-parser';import morgan from 'morgan';import rateLimit from 'express-rate-limit';
+import authRoutes from './routes/auth.js';import jobsRoutes from './routes/jobs.js';import applicationRoutes from './routes/applications.js';import profileRoutes from './routes/profile.js';import adminRoutes from './routes/admin.js';import resumeRoutes from './routes/resumes.js';import interviewRoutes from './routes/interviews.js';import offerRoutes from './routes/offers.js';import analyticsRoutes from './routes/analytics.js';
+const app=express();
+app.disable('x-powered-by');app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'}}));app.use(cors({origin:process.env.CLIENT_ORIGIN,credentials:true}));app.use(express.json({limit:'1mb'}));app.use(cookieParser());app.use(morgan('combined'));
+app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}),authRoutes);
+app.use('/api/jobs',jobsRoutes);app.use('/api/applications',applicationRoutes);app.use('/api/profile',profileRoutes);app.use('/api/admin',adminRoutes);app.use('/api/resumes',resumeRoutes);app.use('/api/interviews',interviewRoutes);app.use('/api/offers',offerRoutes);app.use('/api/analytics',analyticsRoutes);
+app.get('/api/health',(req,res)=>res.json({status:'ok',service:'ats-api'}));
+app.use((err,req,res,next)=>{if(err.code==='LIMIT_FILE_SIZE'||err.message==='Only PDF and DOCX resumes are accepted.')return res.status(400).json({error:err.message});if(err.name==='ZodError')return res.status(400).json({error:'Invalid input.',details:err.issues.map(x=>({field:x.path.join('.'),message:x.message}))});console.error(err);res.status(500).json({error:process.env.NODE_ENV==='production'?'An unexpected error occurred.':err.message});});
+const port=process.env.PORT||4000;app.listen(port,()=>console.log(`ATS API listening on ${port}`));
